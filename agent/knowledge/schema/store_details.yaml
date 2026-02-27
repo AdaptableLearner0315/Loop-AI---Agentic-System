@@ -1,15 +1,14 @@
 table: store_details
 description: |
-  Primary dimension table for mapping stores to locations, chains, and brands.
-  Use this to resolve store_id references from other tables and to filter by location, chain, or franchisee.
-  Start every analytical workflow here to understand store-location-chain relationships before joining to metrics tables.
+  Primary dimension table for mapping stores to chains, brands, and franchisees.
+  Use this to resolve store_id references from other tables and to filter by chain, franchisee, or address.
+  Start every analytical workflow here to understand store-chain relationships before joining to metrics tables.
 
 when_to_use: |
-  - Filtering metrics by location, chain, or franchisee
-  - Resolving store_id to location/address
+  - Filtering metrics by chain, franchisee, or address
+  - Resolving store_id to address
   - Joining with order_level_metrics or campaign_kpi on store_id
-  - Resolving ambiguous keywords (chain names, locations)
-  - Always start workflows here to understand store-chain-location relationships
+  - Always start workflows here to understand store-chain relationships
 
 unique_key: [store_id]
 
@@ -28,10 +27,7 @@ columns:
     description: "Franchisee identifier. A franchisee manages a subset of stores within a chain. NULL for stores which do not have a franchisee."
   - name: address
     type: String
-    description: "Full store address published on the delivery platform. Helpful for validating location matches when names are ambiguous."
-  - name: location
-    type: String
-    description: "City/area name (e.g., San Francisco, San Jose, Campbell). Use for geography-level analysis. A single location can host multiple stores and brands."
+    description: "Full store address published on the delivery platform. Use for geography-level filtering and resolving ambiguous store references."
 
 relationships:
   order_level_metrics:
@@ -43,16 +39,16 @@ derived_metrics: {}
 
 important_notes: |
   ## Join Requirements
-  - Always join store_details when filtering metrics by location or chain.
-  - Start every workflow by exploring this table to understand store-location relationships.
-  - Build filters from confirmed values returned by search_keyword on columns such as location, address.
+  - Always join store_details when filtering metrics by chain or address.
+  - Start every workflow by exploring this table to understand store-chain relationships.
+  - Use search_keyword on the `address` column to find stores by city/area.
 
   ## Key Relationships
-  - One chain_id can have MULTIPLE stores across multiple locations
-  - One location can have MULTIPLE stores (different brands on different platforms)
+  - One chain_id can have MULTIPLE stores across multiple addresses
+  - One address can host MULTIPLE stores (different brands on different platforms)
   - store_id is the primary join key to order_level_metrics and campaign_kpi
   - A franchisee_id manages a subset of stores within a chain
 
   ## Aggregation Safeguards
-  - Never assume a one-to-one mapping between location, brand, and chain.
+  - Never assume a one-to-one mapping between address, brand, and chain.
   - Always group and filter using store_id or confirmed composite keys to prevent mixed-store aggregates.
