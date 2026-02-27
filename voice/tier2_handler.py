@@ -21,7 +21,7 @@ from voice.session_state import SessionState
 
 logger = logging.getLogger(__name__)
 
-ANALYSIS_MODEL = "claude-sonnet-4-6-20250514"
+ANALYSIS_MODEL = "claude-sonnet-4-20250514"
 MAX_TOOL_ROUNDS = 3
 
 # Tool definition for Sonnet tool-use

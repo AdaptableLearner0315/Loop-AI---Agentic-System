@@ -233,7 +233,7 @@ class MetricsCache:
             self._sess,
             f"""
             SELECT
-                arrayJoin(item_list) AS item_name,
+                arrayJoin(item_list).item_name AS item_name,
                 count() AS item_count,
                 sum(subtotal) AS item_revenue
             FROM db.order_level_metrics

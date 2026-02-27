@@ -20,7 +20,7 @@ from anthropic import Anthropic
 
 logger = logging.getLogger(__name__)
 
-JUDGE_MODEL = "claude-sonnet-4-6-20250514"
+JUDGE_MODEL = "claude-sonnet-4-20250514"
 
 TRAJECTORY_JUDGE_PROMPT = """\
 You are evaluating a voice data analyst agent conversation for a restaurant owner.
