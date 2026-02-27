@@ -18,12 +18,27 @@ SCHEMA_DIR = Path(__file__).parent.parent / "knowledge" / "schema"
 DATA_DIR = Path(__file__).parent.parent.parent / "data"
 TEMP_DIR = Path(__file__).parent.parent.parent / "tmp"
 
-# Mapping from table name → parquet filename
-TABLE_PARQUET_MAP = {
-    "order_level_metrics": "order_level_metrics.parquet",
-    "campaign_kpi": "campaign_kpi.parquet",
-    "store_details": "store_details.parquet",
-    "campaign_order_mapping": "campaign_order_mapping.parquet",
+# Table configs: filename, ORDER BY, optional PARTITION BY
+TABLE_CONFIGS = {
+    "order_level_metrics": {
+        "file": "order_level_metrics.parquet",
+        "order_by": "store_id",
+        "partition_by": "toYYYYMM(order_date)",
+    },
+    "campaign_kpi": {
+        "file": "campaign_kpi.parquet",
+        "order_by": "store_id",
+        "partition_by": "toYYYYMM(campaign_date)",
+    },
+    "campaign_order_mapping": {
+        "file": "campaign_order_mapping.parquet",
+        "order_by": "store_id",
+        "partition_by": "toYYYYMM(campaign_date)",
+    },
+    "store_details": {
+        "file": "store_details.parquet",
+        "order_by": "store_id",
+    },
 }
 
 
@@ -92,16 +107,20 @@ def _create_session(data_dir: Path) -> chdb_session.Session:
     sess = chdb_session.Session()
     sess.query("CREATE DATABASE IF NOT EXISTS db")
 
-    for table_name, filename in TABLE_PARQUET_MAP.items():
-        parquet_path = data_dir / filename
+    for table_name, config in TABLE_CONFIGS.items():
+        parquet_path = data_dir / config["file"]
         if not parquet_path.exists():
             logger.warning(f"Parquet file not found: {parquet_path}")
             continue
         abs_path = str(parquet_path.resolve())
+        order_by = config.get("order_by", "tuple()")
+        partition_by = config.get("partition_by")
         try:
+            partition_clause = f"PARTITION BY {partition_by}" if partition_by else ""
             sess.query(
                 f"CREATE TABLE IF NOT EXISTS db.{table_name} "
-                f"ENGINE = MergeTree() ORDER BY tuple() "
+                f"ENGINE = MergeTree() ORDER BY ({order_by}) {partition_clause} "
+                f"SETTINGS allow_nullable_key = 1, index_granularity = 8192 "
                 f"AS SELECT * FROM file('{abs_path}', Parquet) WHERE 1=0"
             )
             sess.query(
