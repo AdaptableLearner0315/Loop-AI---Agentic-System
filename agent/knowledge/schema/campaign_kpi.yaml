@@ -116,7 +116,7 @@ relationships:
   store_details:
     join_on: store_id
   campaign_order_mapping:
-    join_on: (store_id = slug, campaign_id, campaign_date)
+    join_on: (store_id, campaign_id, campaign_date)
     notes: |
       Join for campaign-specific order analysis.
       Example: "Which orders came from our BOGO campaign?"

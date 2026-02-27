@@ -11,12 +11,12 @@ when_to_use: |
   - Customer retention within specific campaigns
   - Joining campaign metadata with order financial details
 
-unique_key: [slug, campaign_id, campaign_date, order_id]
+unique_key: [store_id, campaign_id, campaign_date, order_id]
 
 columns:
-  - name: slug
+  - name: store_id
     type: UInt64
-    description: "Unique store identifier (same as store_id in other tables). Use this for joins against store_details.store_id, campaign_kpi.store_id, and order_level_metrics.store_id."
+    description: "Unique store identifier. Use this for joins against store_details, campaign_kpi, and order_level_metrics on store_id."
   - name: campaign_id
     type: String
     description: "Unique campaign identifier matching campaign_kpi.campaign_id. Identifies which campaign this order was matched to."
@@ -29,18 +29,16 @@ columns:
 
 relationships:
   campaign_kpi:
-    join_on: slug = campaign_kpi.store_id AND campaign_id AND campaign_date
+    join_on: (store_id, campaign_id, campaign_date)
     notes: |
       Join to get campaign metadata (name, type, spend, sales) for matched orders.
       Use composite key to match campaign at daily level.
-      Example: JOIN db.campaign_kpi ck ON com.slug = ck.store_id AND com.campaign_id = ck.campaign_id AND toDate(com.campaign_date) = toDate(ck.campaign_date)
   order_level_metrics:
-    join_on: slug = order_level_metrics.store_id AND order_id
+    join_on: (store_id, order_id)
     notes: |
       Join to get order financial details (subtotal, commission, fees) for campaign orders.
-      Example: JOIN db.order_level_metrics o ON com.slug = o.store_id AND com.order_id = o.order_id
   store_details:
-    join_on: slug = store_details.store_id
+    join_on: store_id
 
 derived_metrics: {}
 
@@ -50,10 +48,6 @@ important_notes: |
   - JOIN campaign_kpi for campaign metadata (name, type, audience, spend)
   - JOIN order_level_metrics for order financials (subtotal, fees, items)
   - JOIN store_details for location context
-
-  ## Column Name Note
-  The store identifier column is named 'slug' in this table. To join with other tables
-  that use 'store_id', use: campaign_order_mapping.slug = other_table.store_id
 
   ## Example Queries
   - "What items sold in our BOGO campaign?" → JOIN with order_level_metrics and unnest item_list
@@ -69,8 +63,8 @@ important_notes: |
       o.subtotal,
       o.commission
   FROM db.campaign_order_mapping com
-  JOIN db.order_level_metrics o ON com.slug = o.store_id AND com.order_id = o.order_id
-  JOIN db.campaign_kpi ck ON com.slug = ck.store_id
+  JOIN db.order_level_metrics o ON com.store_id = o.store_id AND com.order_id = o.order_id
+  JOIN db.campaign_kpi ck ON com.store_id = ck.store_id
       AND com.campaign_id = ck.campaign_id
       AND toDate(com.campaign_date) = toDate(ck.campaign_date)
   WHERE ck.campaign_name LIKE '%BOGO%'
