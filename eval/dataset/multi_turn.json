@@ -1,0 +1,120 @@
+[
+  {
+    "id": "mt-001",
+    "category": "multi_turn",
+    "difficulty": "moderate",
+    "turns": [
+      {
+        "utterance": "What's my sales this week?",
+        "expected_tier": "tier_1",
+        "expected_topic": "sales"
+      },
+      {
+        "utterance": "How does that compare to last week?",
+        "expected_tier": "tier_1",
+        "expected_topic": "sales",
+        "notes": "Should use session context to know we're still talking about sales"
+      },
+      {
+        "utterance": "Why the drop?",
+        "expected_tier": "tier_2",
+        "expected_topic": "general_analysis",
+        "notes": "Escalates to tier 2 for root cause — should retain sales context"
+      }
+    ],
+    "notes": "Classic drill-down: overview → compare → root cause"
+  },
+  {
+    "id": "mt-002",
+    "category": "multi_turn",
+    "difficulty": "moderate",
+    "turns": [
+      {
+        "utterance": "How's my marketing ROI?",
+        "expected_tier": "tier_1",
+        "expected_topic": "marketing"
+      },
+      {
+        "utterance": "Which campaigns are working best?",
+        "expected_tier": "tier_2",
+        "expected_topic": "general_analysis",
+        "notes": "Should run SQL to compare campaigns by ROI"
+      }
+    ],
+    "notes": "Marketing overview then deep dive"
+  },
+  {
+    "id": "mt-003",
+    "category": "multi_turn",
+    "difficulty": "complex",
+    "turns": [
+      {
+        "utterance": "What's my error rate?",
+        "expected_tier": "tier_1",
+        "expected_topic": "errors"
+      },
+      {
+        "utterance": "What kind of errors are happening most?",
+        "expected_tier": "tier_2",
+        "expected_topic": "general_analysis",
+        "notes": "Should break down by error_category and error_subcategory"
+      },
+      {
+        "utterance": "Is it getting worse or better over time?",
+        "expected_tier": "tier_2",
+        "expected_topic": "general_analysis",
+        "notes": "Should query error trend — retains error context"
+      }
+    ],
+    "notes": "Error investigation: rate → breakdown → trend"
+  },
+  {
+    "id": "mt-004",
+    "category": "multi_turn",
+    "difficulty": "moderate",
+    "turns": [
+      {
+        "utterance": "What are my top items?",
+        "expected_tier": "tier_1",
+        "expected_topic": "top_items"
+      },
+      {
+        "utterance": "How much revenue does the top one bring in?",
+        "expected_tier": "tier_2",
+        "expected_topic": "general_analysis",
+        "notes": "Should query item-level revenue for the top item mentioned"
+      }
+    ],
+    "notes": "Item drill-down from overview to specific"
+  },
+  {
+    "id": "mt-005",
+    "category": "multi_turn",
+    "difficulty": "complex",
+    "turns": [
+      {
+        "utterance": "How did last week go overall?",
+        "expected_tier": "tier_1",
+        "expected_topic": "sales"
+      },
+      {
+        "utterance": "Break that down by day",
+        "expected_tier": "tier_2",
+        "expected_topic": "general_analysis",
+        "notes": "Should query daily sales for last week"
+      },
+      {
+        "utterance": "What about channels? Which one is growing?",
+        "expected_tier": "tier_2",
+        "expected_topic": "general_analysis",
+        "notes": "Topic shift to channels — context should allow smooth transition"
+      },
+      {
+        "utterance": "Thanks, that's really helpful",
+        "expected_tier": "tier_1",
+        "expected_topic": "farewell"
+      }
+    ],
+    "notes": "Multi-topic exploration ending with farewell"
+  }
+]

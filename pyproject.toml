@@ -19,6 +19,9 @@ matplotlib = ">=3.8"
 reportlab = ">=4.0"
 plotly = ">=5.0"
 kaleido = ">=0.2"
+python-dotenv = "^1.0"
+"pipecat-ai[deepgram,silero]" = ">=0.0.60"
+websockets = ">=13.0"
 
 [build-system]
 requires = ["poetry-core"]

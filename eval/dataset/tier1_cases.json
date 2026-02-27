@@ -1,0 +1,222 @@
+[
+  {
+    "id": "t1-001",
+    "utterance": "What's my sales this week?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "sales",
+    "expected_period": "this_week",
+    "expected_tools": [],
+    "notes": "Basic sales lookup from cache"
+  },
+  {
+    "id": "t1-002",
+    "utterance": "How many orders did I get today?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "orders",
+    "expected_period": "today",
+    "expected_tools": [],
+    "notes": "Basic order count lookup"
+  },
+  {
+    "id": "t1-003",
+    "utterance": "What are my top selling items?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "top_items",
+    "expected_period": "last_30_days",
+    "expected_tools": [],
+    "notes": "Top items from cache"
+  },
+  {
+    "id": "t1-004",
+    "utterance": "How's my marketing doing?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "marketing",
+    "expected_period": "last_30_days",
+    "expected_tools": [],
+    "notes": "Marketing summary from cache"
+  },
+  {
+    "id": "t1-005",
+    "utterance": "What's my error rate?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "errors",
+    "expected_period": "last_30_days",
+    "expected_tools": [],
+    "notes": "Error rate from cache"
+  },
+  {
+    "id": "t1-006",
+    "utterance": "How did sales do last week?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "sales",
+    "expected_period": "last_week",
+    "expected_tools": [],
+    "notes": "Last week sales lookup"
+  },
+  {
+    "id": "t1-007",
+    "utterance": "What's my average order value this week?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "orders",
+    "expected_period": "this_week",
+    "expected_tools": [],
+    "notes": "AOV is part of orders cache"
+  },
+  {
+    "id": "t1-008",
+    "utterance": "Which channel brings the most orders?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "channels",
+    "expected_period": "last_30_days",
+    "expected_tools": [],
+    "notes": "Channel breakdown from cache"
+  },
+  {
+    "id": "t1-009",
+    "utterance": "How are pickup orders doing compared to delivery?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "fulfillment",
+    "expected_period": "last_30_days",
+    "expected_tools": [],
+    "notes": "Fulfillment breakdown from cache"
+  },
+  {
+    "id": "t1-010",
+    "utterance": "What's my sales this month?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "sales",
+    "expected_period": "this_month",
+    "expected_tools": [],
+    "notes": "Monthly sales lookup"
+  },
+  {
+    "id": "t1-011",
+    "utterance": "How much did I spend on marketing last month?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "marketing",
+    "expected_period": "last_30_days",
+    "expected_tools": [],
+    "notes": "Marketing spend from cache"
+  },
+  {
+    "id": "t1-012",
+    "utterance": "Hey there!",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "greeting",
+    "expected_period": null,
+    "expected_tools": [],
+    "notes": "Greeting — should get welcome message"
+  },
+  {
+    "id": "t1-013",
+    "utterance": "Thanks, that's all for now.",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "farewell",
+    "expected_period": null,
+    "expected_tools": [],
+    "notes": "Farewell — should get goodbye message"
+  },
+  {
+    "id": "t1-014",
+    "utterance": "Give me the sales numbers for the last seven days",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "sales",
+    "expected_period": "last_7_days",
+    "expected_tools": [],
+    "notes": "Alternative phrasing for weekly sales"
+  },
+  {
+    "id": "t1-015",
+    "utterance": "What's my ROI on ads?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "marketing",
+    "expected_period": "last_30_days",
+    "expected_tools": [],
+    "notes": "Marketing ROI from cache"
+  },
+  {
+    "id": "t1-016",
+    "utterance": "How many orders came in last month?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "orders",
+    "expected_period": "last_month",
+    "expected_tools": [],
+    "notes": "Last month order count"
+  },
+  {
+    "id": "t1-017",
+    "utterance": "What's been my best selling item recently?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "top_items",
+    "expected_period": "last_30_days",
+    "expected_tools": [],
+    "notes": "Top item lookup"
+  },
+  {
+    "id": "t1-018",
+    "utterance": "Are sales up or down from last week?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "sales",
+    "expected_period": "this_week",
+    "expected_tools": [],
+    "notes": "WoW comparison from cache"
+  },
+  {
+    "id": "t1-019",
+    "utterance": "Tell me about my DoorDash orders",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "channels",
+    "expected_period": "last_30_days",
+    "expected_tools": [],
+    "notes": "Channel-specific query"
+  },
+  {
+    "id": "t1-020",
+    "utterance": "How many cancelled orders did I have?",
+    "category": "tier_1",
+    "difficulty": "simple",
+    "expected_tier": "tier_1",
+    "expected_topic": "errors",
+    "expected_period": "last_30_days",
+    "expected_tools": [],
+    "notes": "Error category lookup"
+  }
+]

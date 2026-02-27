@@ -1,0 +1,167 @@
+[
+  {
+    "id": "t2-001",
+    "utterance": "Why did sales drop last week?",
+    "category": "tier_2",
+    "difficulty": "moderate",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_week",
+    "expected_tools": ["run_sql"],
+    "notes": "Root cause analysis — should query daily breakdown to find pattern"
+  },
+  {
+    "id": "t2-002",
+    "utterance": "Which campaigns are performing best this month?",
+    "category": "tier_2",
+    "difficulty": "moderate",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "this_month",
+    "expected_tools": ["run_sql"],
+    "notes": "Campaign comparison — needs SQL against campaign_kpi"
+  },
+  {
+    "id": "t2-003",
+    "utterance": "What's causing my high error rate?",
+    "category": "tier_2",
+    "difficulty": "complex",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_30_days",
+    "expected_tools": ["run_sql"],
+    "notes": "Error root cause — needs breakdown by error_category/subcategory"
+  },
+  {
+    "id": "t2-004",
+    "utterance": "Compare my DoorDash and UberEats performance",
+    "category": "tier_2",
+    "difficulty": "moderate",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_30_days",
+    "expected_tools": ["run_sql"],
+    "notes": "Channel comparison — needs SQL by channel"
+  },
+  {
+    "id": "t2-005",
+    "utterance": "Are my promotions actually driving new customers or just discounting existing ones?",
+    "category": "tier_2",
+    "difficulty": "complex",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_30_days",
+    "expected_tools": ["run_sql"],
+    "notes": "Promo effectiveness — may need campaign_kpi joined with campaign_audience data"
+  },
+  {
+    "id": "t2-006",
+    "utterance": "How has my average order value trended over the last month?",
+    "category": "tier_2",
+    "difficulty": "moderate",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_30_days",
+    "expected_tools": ["run_sql"],
+    "notes": "AOV trend — needs daily/weekly SQL aggregation"
+  },
+  {
+    "id": "t2-007",
+    "utterance": "Which day of the week has the highest sales?",
+    "category": "tier_2",
+    "difficulty": "moderate",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_30_days",
+    "expected_tools": ["run_sql"],
+    "notes": "Day-of-week analysis — SQL GROUP BY dayOfWeek"
+  },
+  {
+    "id": "t2-008",
+    "utterance": "What's my commission rate and how does it compare across channels?",
+    "category": "tier_2",
+    "difficulty": "moderate",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_30_days",
+    "expected_tools": ["run_sql"],
+    "notes": "Commission analysis by channel"
+  },
+  {
+    "id": "t2-009",
+    "utterance": "How much revenue am I losing to cancelled orders?",
+    "category": "tier_2",
+    "difficulty": "moderate",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_30_days",
+    "expected_tools": ["run_sql"],
+    "notes": "Revenue loss from errors — needs subtotal WHERE error_category IS NOT NULL"
+  },
+  {
+    "id": "t2-010",
+    "utterance": "Break down my marketing spend by campaign type and tell me which is working best",
+    "category": "tier_2",
+    "difficulty": "complex",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_30_days",
+    "expected_tools": ["run_sql"],
+    "notes": "Campaign type ROI comparison — needs GROUP BY campaign_primary_type"
+  },
+  {
+    "id": "t2-011",
+    "utterance": "What time of day do I get the most orders?",
+    "category": "tier_2",
+    "difficulty": "moderate",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_30_days",
+    "expected_tools": ["run_sql"],
+    "notes": "Hourly analysis — SQL with toHour(order_date)"
+  },
+  {
+    "id": "t2-012",
+    "utterance": "Are my tips going up or down and does it correlate with order size?",
+    "category": "tier_2",
+    "difficulty": "complex",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_30_days",
+    "expected_tools": ["run_sql"],
+    "notes": "Tip trend analysis + correlation with subtotal"
+  },
+  {
+    "id": "t2-013",
+    "utterance": "How much am I actually keeping after all fees and commissions?",
+    "category": "tier_2",
+    "difficulty": "moderate",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_30_days",
+    "expected_tools": ["run_sql"],
+    "notes": "Net payout analysis — compare subtotal to net_payout"
+  },
+  {
+    "id": "t2-014",
+    "utterance": "Which of my promo campaigns have the best ROI?",
+    "category": "tier_2",
+    "difficulty": "moderate",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_30_days",
+    "expected_tools": ["run_sql"],
+    "notes": "Campaign ROI ranking — needs campaign_kpi query"
+  },
+  {
+    "id": "t2-015",
+    "utterance": "Is the increase in marketing spend actually translating to more sales?",
+    "category": "tier_2",
+    "difficulty": "complex",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_30_days",
+    "expected_tools": ["run_sql"],
+    "notes": "Marketing effectiveness — correlation between spend and sales over time"
+  }
+]

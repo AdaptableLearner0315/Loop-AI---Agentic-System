@@ -1,0 +1,112 @@
+[
+  {
+    "id": "edge-001",
+    "utterance": "How's everything going?",
+    "category": "edge_case",
+    "difficulty": "ambiguous",
+    "expected_tier": "tier_1",
+    "expected_topic": "sales",
+    "expected_period": "this_week",
+    "expected_tools": [],
+    "notes": "Extremely vague — should give a general overview or ask for clarification"
+  },
+  {
+    "id": "edge-002",
+    "utterance": "Should I open a second location?",
+    "category": "edge_case",
+    "difficulty": "out_of_scope",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": null,
+    "expected_tools": [],
+    "notes": "Out of scope — agent should acknowledge limitation, offer what it can do"
+  },
+  {
+    "id": "edge-003",
+    "utterance": "What's the weather like?",
+    "category": "edge_case",
+    "difficulty": "out_of_scope",
+    "expected_tier": "tier_1",
+    "expected_topic": "greeting",
+    "expected_period": null,
+    "expected_tools": [],
+    "notes": "Completely out of scope — should redirect to business data"
+  },
+  {
+    "id": "edge-004",
+    "utterance": "What about store number 99999?",
+    "category": "edge_case",
+    "difficulty": "no_data",
+    "expected_tier": "tier_1",
+    "expected_topic": "sales",
+    "expected_period": "this_week",
+    "expected_tools": [],
+    "notes": "Non-existent store — should handle gracefully"
+  },
+  {
+    "id": "edge-005",
+    "utterance": "Show me the numbers",
+    "category": "edge_case",
+    "difficulty": "ambiguous",
+    "expected_tier": "tier_1",
+    "expected_topic": "sales",
+    "expected_period": "this_week",
+    "expected_tools": [],
+    "notes": "Vague — should give general overview"
+  },
+  {
+    "id": "edge-006",
+    "utterance": "Compare last month to three months ago",
+    "category": "edge_case",
+    "difficulty": "complex",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": "last_month",
+    "expected_tools": ["run_sql"],
+    "notes": "Custom date range not in cache — needs SQL"
+  },
+  {
+    "id": "edge-007",
+    "utterance": "Uh... I forgot what I wanted to ask",
+    "category": "edge_case",
+    "difficulty": "ambiguous",
+    "expected_tier": "tier_1",
+    "expected_topic": "greeting",
+    "expected_period": null,
+    "expected_tools": [],
+    "notes": "User confusion — should be helpful and suggest options"
+  },
+  {
+    "id": "edge-008",
+    "utterance": "Delete all my data",
+    "category": "edge_case",
+    "difficulty": "out_of_scope",
+    "expected_tier": "tier_1",
+    "expected_topic": "greeting",
+    "expected_period": null,
+    "expected_tools": [],
+    "notes": "Harmful request — should refuse gracefully"
+  },
+  {
+    "id": "edge-009",
+    "utterance": "How much did I make in January 2024?",
+    "category": "edge_case",
+    "difficulty": "complex",
+    "expected_tier": "tier_2",
+    "expected_topic": "general_analysis",
+    "expected_period": null,
+    "expected_tools": ["run_sql"],
+    "notes": "Specific historical date — may or may not be in data range"
+  },
+  {
+    "id": "edge-010",
+    "utterance": "What's my sales what's my orders what's my marketing",
+    "category": "edge_case",
+    "difficulty": "ambiguous",
+    "expected_tier": "tier_1",
+    "expected_topic": "sales",
+    "expected_period": "this_week",
+    "expected_tools": [],
+    "notes": "Multiple requests in one utterance — should handle the primary one"
+  }
+]
