@@ -4,6 +4,7 @@ description: |
   Source of truth for: actual sales, fees charged, financial reporting, and order-level operations.
 
   Fee sign conventions: promo_fee/ad_fee are NEGATIVE (costs), promo_credit/ad_credit are POSITIVE (credits).
+  Derived metrics use negation so positive = net spend, negative = net credit.
 
   Use this table for:
   - Financial reporting and ROI calculations
@@ -19,121 +20,146 @@ when_to_use: |
   - Commission and gross payout calculations
   - Order timing analysis (received, accepted, prepared, dispatched, delivered)
   - Item-level analysis (unnest item_list)
+  - Dispute and error charge tracking
 
 unique_key: [store_id, order_id]
 
 columns:
   - name: store_id
     type: UInt64
-    description: Unique store identifier (join key to store_details)
+    description: "Unique store identifier. Use this for joins against store_details and for filtering specific locations."
   - name: order_id
     type: String
-    description: Unique order identifier
+    description: "Unique order identifier"
   - name: order_date
     type: DateTime
-    description: Date/time the order was placed
+    description: "Date when the order was placed. Use toDate(order_date) for date-level grouping. Monthly partitioned column — use for filtering."
   - name: customer_id
     type: String
-    description: Unique customer identifier
+    description: "Marketplace customer identifier scoped to the store. Present when the platform exposes IDs."
   - name: received_ts
     type: DateTime
-    description: Timestamp when order was received
+    description: "Timestamp when the order was received by the restaurant system (store local time)."
   - name: accepted_ts
     type: DateTime
-    description: Timestamp when order was accepted
+    description: "Timestamp when the merchant accepted the order (store local time)."
   - name: prepared_ts
     type: DateTime
-    description: Timestamp when order was prepared
+    description: "Timestamp when the order was marked as prepared/ready (store local time)."
   - name: dispatch_ts
     type: DateTime
-    description: Timestamp when order was dispatched
+    description: "Timestamp when the courier/driver departed with the order (store local time)."
   - name: delivered_ts
     type: DateTime
-    description: Timestamp when order was delivered
+    description: "Timestamp when the order was delivered to the customer (store local time)."
   - name: dispute_status
     type: String
-    description: Dispute status if any
+    description: "Current status of the dispute for this order. Use for tracking dispute resolution progress and outcomes."
   - name: raised
     type: Bool
-    description: Whether a dispute was raised
+    description: "Boolean value to check if the order has been raised for dispute"
+  - name: loop_raised_timestamp
+    type: String
+    description: "Timestamp when the order was raised for dispute by Loop"
+  - name: num_days_to_dispute
+    type: Int64
+    description: "Number of days between order date and dispute raise date"
+  - name: raise_mode
+    type: String
+    description: "Mode/method used to raise the dispute (e.g., automated vs manual). Use for analyzing dispute raising efficiency and automation rates."
   - name: error_category
     type: String
-    description: "Order error type: INACCURATE, CANCELLED, MISSED, or empty/null for successful orders"
+    description: "High-level categorization of order issues and errors. POSSIBLE VALUES: INACCURATE, MISSED, CANCELLED, UNCATEGORIZED. NULL/empty for successful orders. Use for operational error analysis."
   - name: error_subcategory
     type: String
-    description: Detailed error subcategory
+    description: "Detailed subcategory providing specific context about the order error. Use for root cause analysis and granular error tracking. Can be 'No Details Available' when details are unavailable."
   - name: subtotal
     type: Float64
-    description: Order subtotal before fees and commissions
+    description: "Total sales value of the order, excluding tax. Use as sales value by default."
   - name: commission
     type: Float64
-    description: Platform commission charged on the order
+    description: "Per-order contractual fee levied by marketplaces (DoorDash, UberEats, Grubhub)"
   - name: promo_fee
     type: Float64
-    description: Promotional fee charged (NEGATIVE value = cost)
+    description: "Promotional fee applied to the order excluding cofunding. NEGATIVE value (cost to merchant)."
   - name: promo_credit
     type: Float64
-    description: Promotional credit received (POSITIVE value = credit)
+    description: "Promotional credits received from the 3P platform for the order due to cofunding. POSITIVE value (credit to merchant)."
   - name: ad_fee
     type: Float64
-    description: Advertising fee charged (NEGATIVE value = cost)
+    description: "Advertising/Sponsored Listings fee associated with the order exclusive of cofunding. NEGATIVE value (cost to merchant)."
   - name: ad_credit
     type: Float64
-    description: Advertising credit received (POSITIVE value = credit)
+    description: "Advertising/Sponsored Listings credits received from the 3P platform due to cofunding. POSITIVE value (credit to merchant)."
   - name: marketing_attribution
     type: String
-    description: "Whether marketing fees are attributed: 'Attributed' or 'Unattributed'"
+    description: "Marketing attribution. 'Attributed' means fees are tied to this specific order. 'Unattributed' means it's a bulk transaction not specific to one order (bulk ad spend, bulk refunds, bulk adjustments). POSSIBLE VALUES: Attributed, Unattributed."
   - name: channel
     type: String
-    description: Order channel
+    description: "Categorical channel type of the order. POSSIBLE VALUES: MARKETPLACE, CAVIAR, DRIVE, STOREFRONT, POSTMATES, YELP, SEAMLESS, VOICE."
   - name: fulfillment
     type: String
-    description: Fulfillment type
+    description: "Categorical fulfillment type of the order. POSSIBLE VALUES: THIRD_PARTY_DELIVERY, PICKUP, MERCHANT_DELIVERY, THIRD_PARTY_DRONE_DELIVERY, DINE_IN."
+  - name: payout_id
+    type: String
+    description: "Unique payout identifier. Payouts are generated by the 3P platform periodically (weekly once or twice). Multiple orders are associated with a single payout_id."
+  - name: payout_date
+    type: String
+    description: "Date when the payout was processed (YYYY-MM-DD format)."
+  - name: order_timestamp
+    type: String
+    description: "Timestamp when the order was placed (YYYY-MM-DD HH:MM:SS format)."
   - name: net_payout
     type: Float64
-    description: Net payout amount
+    description: "Net payout to the merchant for the order"
   - name: tax_host
     type: Float64
-    description: Tax charged (host)
+    description: "Tax amount passed to the merchant/host (tax collected and remitted to restaurant). Use for tax reporting and reconciliation."
   - name: tax_backup
     type: Float64
-    description: Tax charged (backup)
+    description: "Backup withholding tax amount. Use for comprehensive tax accounting and regulatory compliance reporting."
   - name: customer_tip
     type: Float64
-    description: Customer tip amount
+    description: "Tip amount provided by the customer to restaurant staff. Use for tip analysis and staff compensation calculations."
   - name: error_charges
     type: Float64
-    description: Charges related to order errors
+    description: "Total customer refund amount issued due to order errors or inaccuracies (chargebacks). Negative impact on revenue. Use for quality control analysis and dispute cost tracking."
   - name: unfulfilled_refunds
     type: Float64
-    description: Refunds for unfulfilled orders
+    description: "Refund amount for orders that were cancelled or missed and never fulfilled. Use for tracking revenue loss from operational failures."
   - name: adjustment
     type: Float64
-    description: Order adjustments
+    description: "Refund dispute reversals and other financial adjustments applied to the order. Can be positive or negative. Use for reconciliation and dispute resolution tracking."
   - name: lost_sale
     type: Float64
-    description: Lost sale amount
+    description: "Revenue lost from unfulfilled orders (missed or cancelled) where no payment was received and no refund was issued. Use for calculating true revenue loss from operational issues."
+  - name: transactions
+    type: Array(Tuple(...))
+    description: "An array of structs containing transactions related to the order. Struct contains: transaction_type, payout_id, payout_date, net_payout, lost_sale, transaction_timestamp."
+  - name: item_list
+    type: Array(Tuple(...))
+    description: "An array of structs containing the item name, total price, and quantity placed in the order."
   - name: cogs
     type: Float64
-    description: Cost of goods sold
+    description: "Cost of goods sold for the order"
   - name: markup_perc
     type: Float64
-    description: Markup percentage
+    description: "Markup percentage applied to the order"
   - name: in_store_menu_price_sales
     type: Float64
-    description: In-store menu price sales
+    description: "In-store menu price sales value for the order"
   - name: tp_markup
     type: Float64
-    description: Third-party markup
+    description: "Third-party markup amount on the order"
   - name: gross_profit
     type: Float64
-    description: Gross profit
+    description: "Gross profit for the order"
   - name: prime_user
     type: Bool
-    description: Whether the customer is a prime/subscription user
+    description: "Whether the customer is a prime/subscription user on the platform"
   - name: tp_order_count
     type: Int64
-    description: Third-party order count
+    description: "Third-party order count"
 
 relationships:
   store_details:
@@ -160,11 +186,13 @@ derived_metrics:
     Sales from orders WHERE MARKETING FEES WERE CHARGED.
     SQL: SUM(CASE WHEN (promo_fee != 0 OR promo_credit != 0 OR ad_fee != 0 OR ad_credit != 0)
               THEN subtotal ELSE 0 END)
+    Also known as: marketing_sales, marketing_driven_sales
 
   organic_sales_by_fees: |
     Sales from orders with ZERO MARKETING FEES.
     SQL: SUM(CASE WHEN (promo_fee = 0 AND promo_credit = 0 AND ad_fee = 0 AND ad_credit = 0)
               THEN subtotal ELSE 0 END)
+    Also known as: organic_sales
 
   gross_payout: |
     Net after commission and marketing costs.
@@ -175,8 +203,9 @@ derived_metrics:
     SQL: SUM(marketing_sales_by_fees) / NULLIF(-SUM(promo_fee + promo_credit + ad_fee + ad_credit), 0)
 
   error_rate: |
-    Percentage of orders with operational errors.
+    Percentage of orders with operational errors (inaccurate, cancelled, missed).
     SQL: 100 * SUM(CASE WHEN error_category IN ('INACCURATE', 'CANCELLED', 'MISSED') THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT order_id), 0)
+    Also known as: operational_error_rate
 
   cost_per_order: |
     Average marketing cost per order.
@@ -196,3 +225,13 @@ important_notes: |
   - Always check the columns list to verify actual available columns
   - order_date is a DateTime — use toDate(order_date) for date-level grouping
   - item_list and transactions are nested arrays (Array of Tuples/Structs)
+
+  ## Marketing Attribution
+  The marketing_attribution field indicates whether marketing fees are attributed to specific orders:
+  - Attributed: Marketing fees (ad_fee, promo_fee) are tied to this specific order
+  - Unattributed: Marketing fees are bulk transactions not specific to individual orders (e.g., bulk ad spend, bulk refunds, bulk adjustments)
+
+  ## Using Derived Metrics
+  - Derived metrics are NOT columns — they must be calculated using SQL patterns in derived_metrics
+  - Always check the columns list to verify actual available columns
+  - Use the SQL expressions in derived_metrics to build CASE statements and aggregations

@@ -9,6 +9,7 @@ when_to_use: |
   - Campaign performance metrics (ROI, spend, sales) at campaign level
   - Comparing campaigns (A/B testing, campaign effectiveness)
   - Campaign cohort analysis (campaign_audience)
+  - Campaign overlap analysis, double dip rate analysis, cannibalization analysis
   - Breakdown by PROMO or AD (campaign_primary_type), subtypes (campaign_subtype)
 
 unique_key: [store_id, campaign_id, campaign_date]
@@ -16,67 +17,100 @@ unique_key: [store_id, campaign_id, campaign_date]
 columns:
   - name: store_id
     type: UInt64
-    description: Unique store identifier (join key to store_details)
+    description: "Unique store identifier. Use this for joins against store_details and for filtering specific locations."
   - name: campaign_date
     type: DateTime
-    description: Date when campaign metrics were recorded (use for time-based analysis)
+    description: "Date when campaign metrics (sales, orders, costs) were aggregated and recorded. Use this when daily analysis is required."
   - name: campaign_id
     type: String
-    description: Unique campaign identifier
+    description: "Unique identifier for the campaign under a store (store_id)"
   - name: campaign_name
     type: String
-    description: Human-readable campaign name
+    description: "Name of the campaign set by the marketing team"
   - name: campaign_primary_type
     type: String
-    description: "Campaign type: AD or PROMO"
+    description: "High-level classification derived from platform campaign type: AD for advertisements/sponsored listings, PROMO for all promotion tactics."
   - name: campaign_subtype
     type: String
-    description: Specific campaign subtype (e.g., AD, BOGO, Free Delivery)
+    description: "Detailed marketing tactic label from the platform's campaign type feed. Values: AD, FREE_OR_DISCOUNTED_ITEM, BOGO, FLAT_OFF, FREE_OR_DISCOUNTED_DELIVERY, PERCENT_OFF, OTHER, FLAT, BOGA. Use this for filtering specific campaign types and doing analysis on top of it."
   - name: campaign_audience
     type: String
-    description: Target audience (e.g., New Customers, All Customers)
+    description: "Audience/cohort group being targeted by the campaign. Examples: New Customers, All Customers, Unknown, Churned Customers, Member Customers, Custom, Existing Customers. Use this for cohort level analysis."
   - name: campaign_start_date
     type: String
-    description: Campaign start date (do NOT use for time-based aggregation)
+    description: "Date at which the campaign was started (YYYY-MM-DD format). Do NOT use for time-based aggregation — use campaign_date instead."
   - name: campaign_end_date
     type: String
-    description: Campaign end date
+    description: "Date at which the campaign ended. NOTE: can be NULL if it is an ongoing campaign (YYYY-MM-DD format)."
   - name: is_campaign_active
     type: Bool
-    description: Whether the campaign is currently active
+    description: "Boolean value to check if the campaign is active"
   - name: campaign_set_by
     type: String
-    description: Who set up the campaign
+    description: "Source of the campaign, the body that set the campaign. Currently either 'location' or 'external'."
   - name: campaign_sales
     type: Float64
-    description: Platform-reported sales attributed to campaign
+    description: "DEFAULT METRIC: Platform-reported sales for the campaign on campaign_date. Use this for standard reporting (NOT matched_campaign_sales)."
   - name: campaign_cost
     type: Float64
-    description: Platform-reported campaign cost/spend
+    description: "DEFAULT METRIC: Platform-reported marketing cost for the campaign on campaign_date. Use this for standard spend queries (NOT total_matched_campaign_cost)."
   - name: campaign_orders
     type: Float64
-    description: Platform-reported order count from campaign
+    description: "DEFAULT METRIC: Platform-reported number of orders for the campaign on campaign_date. Use this for standard reporting (NOT matched_campaign_orders)."
+  - name: unmatched_campaign_sales
+    type: Float64
+    description: "Sales that could not be matched to specific orders (campaign_sales - matched_campaign_sales). NOTE: 'Matched' refers to Loop's campaign-order matching algorithm."
+  - name: unmatched_campaign_cost
+    type: Float64
+    description: "Marketing costs that could not be matched to specific orders (campaign_cost - matched_self_campaign_cost). NOTE: 'Matched' refers to Loop's campaign-order matching algorithm."
+  - name: unmatched_campaign_orders
+    type: Float64
+    description: "Orders that could not be matched to specific campaigns (campaign_orders - matched_campaign_orders). NOTE: 'Matched' refers to Loop's campaign-order matching algorithm."
   - name: matched_campaign_sales
     type: Float64
-    description: Loop-matched sales (use only for overlap/double-dip analysis)
+    description: "Sales successfully matched to specific orders using subset matching logic. NOTE: 'Matched' refers to Loop's campaign-order matching algorithm, distinct from order_level_metrics.marketing_attribution."
   - name: total_matched_campaign_cost
     type: Float64
-    description: Loop-matched total cost including indirect (use only for overlap analysis)
+    description: "OVERLAP ANALYSIS ONLY: Total matched cost including indirect costs from overlapping campaigns. DO NOT use for standard spend queries — use campaign_cost instead."
   - name: matched_self_campaign_cost
     type: Float64
-    description: Loop-matched self campaign cost
+    description: "Marketing cost from this campaign successfully matched to specific orders using subset matching logic."
+  - name: total_matched_indirect_campaign_cost
+    type: Float32
+    description: "Marketing costs from other overlapping campaigns matched to orders from this campaign. Equals matched_indirect_campaign_cost_by_ads + matched_indirect_campaign_cost_by_promos."
+  - name: matched_indirect_campaign_cost_by_ads
+    type: Float32
+    description: "Marketing cost from other ad campaigns that overlap with orders matched to this campaign."
+  - name: matched_indirect_campaign_cost_by_promos
+    type: Float32
+    description: "Marketing cost from other promo campaigns that overlap with orders matched to this campaign."
+  - name: total_matched_campaign_cofunding
+    type: Float64
+    description: "Total marketing credits matched to this campaign's orders, equals matched_self_campaign_cofunding + total_matched_indirect_campaign_cofunding."
+  - name: matched_self_campaign_cofunding
+    type: Float32
+    description: "Cofunding/marketing credit from this campaign matched to specific orders."
+  - name: total_matched_indirect_campaign_cofunding
+    type: Float64
+    description: "Cofunding/marketing credits from other campaigns that overlap with orders matched to this campaign."
+  - name: matched_indirect_campaign_cofund_by_promos
+    type: Float32
+    description: "Cofunding from other promo campaigns that overlap with orders matched to this campaign."
+  - name: matched_indirect_campaign_cofund_by_ads
+    type: Float32
+    description: "Cofunding from other ad campaigns that overlap with orders matched to this campaign."
   - name: matched_effective_campaign_cost
     type: Float64
-    description: Effective cost after cofunding adjustments
+    description: "Effective cost for orders matched to this campaign after accounting for spends and cofunding from overlapping campaigns. Equals total_matched_campaign_cost - total_matched_campaign_cofunding."
   - name: matched_campaign_orders
     type: Float64
-    description: Loop-matched order count
+    description: "Orders successfully matched to this campaign using subset matching logic."
   - name: matched_campaign_orders_with_indirect_costs
     type: Float32
-    description: Orders with indirect campaign costs (for double-dip rate)
+    description: "Orders matched to this campaign that also have indirect costs from other overlapping campaigns. Use for double-dip rate calculation."
   - name: matched_campaign_payout
     type: Float64
-    description: Gross payout for matched campaign orders
+    description: "Net payout for orders matched to this campaign (matched_campaign_sales - matched_effective_campaign_cost)."
 
 relationships:
   store_details:
@@ -90,33 +124,55 @@ derived_metrics:
   campaign_margin: |
     (campaign_sales - campaign_cost) / campaign_sales
 
+  effective_roi: |
+    Effective ROI accounting for overlapping campaigns.
+    matched_campaign_sales / matched_effective_campaign_cost
+
+  gross_margin: |
+    matched_campaign_payout / matched_campaign_sales.
+    Ratio of gross payout to marketing driven sales for matched orders.
+
+  double_dip_rate: |
+    matched_campaign_orders_with_indirect_costs / matched_campaign_orders.
+    Percentage of orders in this campaign having marketing spends matched to other campaigns.
+
   average_order_value: |
     campaign_sales / campaign_orders per campaign
 
   cost_per_order: |
     campaign_cost / campaign_orders per campaign
 
-  double_dip_rate: |
-    matched_campaign_orders_with_indirect_costs / matched_campaign_orders
-    Percentage of orders having spends from other campaigns.
-
 important_notes: |
   ## Campaign Identification
   - Campaigns are uniquely identified by (campaign_id, store_id) - NOT by campaign_name alone
   - Multiple campaigns can have the same campaign_name at different stores
+  - When users do not specify a reporting format, present campaign results with both location and campaign_name
 
   ## Date Analysis
   - Use campaign_date for time-based metrics analysis
   - Do NOT use campaign_start_date/end_date for aggregation
+  - campaign_date represents when metrics were recorded
 
-  ## Column Selection (DEFAULT vs Matched)
-  Always use platform-reported columns for standard queries:
-  - Total Spend: Use campaign_cost (NOT total_matched_campaign_cost)
-  - Total Sales: Use campaign_sales (NOT matched_campaign_sales)
-  - Total Orders: Use campaign_orders (NOT matched_campaign_orders)
+  ## CRITICAL: Column Selection Guide - Platform-Reported vs Matched
+  **DEFAULT: Always use platform-reported columns for standard queries:**
+  - Total Spend: Use `campaign_cost` (NOT total_matched_campaign_cost)
+  - Total Sales: Use `campaign_sales` (NOT matched_campaign_sales)
+  - Total Orders: Use `campaign_orders` (NOT matched_campaign_orders)
   - ROI: Recompute as SUM(campaign_sales) / SUM(campaign_cost) when aggregating
 
-  Only use matched_* columns when specifically asked about:
-  - Double-dip rate analysis
-  - Overlapping campaign costs
-  - Effective ROI calculations
+  **Platform-reported metrics (DEFAULT - what merchants see):**
+  - campaign_cost, campaign_sales, campaign_orders — Direct from delivery platforms
+  - These are the values merchants see in their dashboards
+
+  **Only use matched_* columns when specifically asked about:**
+  - Double-dip rate analysis: matched_campaign_orders_with_indirect_costs / matched_campaign_orders
+  - Overlapping campaign costs: total_matched_campaign_cost includes indirect costs
+  - Effective ROI calculations: matched_campaign_sales / matched_effective_campaign_cost
+  - Campaign overlap scenarios and multi-campaign matching
+
+  ## Matched vs Platform-Reported Metrics
+  - 'Matched' refers to Loop's algorithm matching campaign data to specific orders using subset matching logic
+  - Platform-reported: campaign_sales, campaign_cost, campaign_orders (raw from delivery platform)
+  - Matched: Values calculated by matching orders to campaigns
+  - unmatched = platform_reported - matched
+  - NEVER use total_matched_* columns for standard reporting unless explicitly requested
