@@ -23,6 +23,7 @@ TABLE_PARQUET_MAP = {
     "order_level_metrics": "order_level_metrics.parquet",
     "campaign_kpi": "campaign_kpi.parquet",
     "store_details": "store_details.parquet",
+    "campaign_order_mapping": "campaign_order_mapping.parquet",
 }
 
 

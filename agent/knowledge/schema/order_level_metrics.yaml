@@ -164,6 +164,11 @@ columns:
 relationships:
   store_details:
     join_on: store_id
+  campaign_order_mapping:
+    join_on: (store_id = slug, order_id)
+    notes: |
+      Join to find which campaign(s) an order was matched to.
+      Example: "Which campaigns drove this order?"
 
 derived_metrics:
   total_orders: |
