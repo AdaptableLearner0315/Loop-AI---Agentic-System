@@ -1,0 +1,198 @@
+table: order_level_metrics
+description: |
+  Complete transactional records for every order - the FINANCE REPORT.
+  Source of truth for: actual sales, fees charged, financial reporting, and order-level operations.
+
+  Fee sign conventions: promo_fee/ad_fee are NEGATIVE (costs), promo_credit/ad_credit are POSITIVE (credits).
+
+  Use this table for:
+  - Financial reporting and ROI calculations
+  - Marketing vs organic sales splits (based on fees charged)
+  - Commission and payout analysis
+  - Order-level and item-level analysis
+  - Operational metrics (error rates, fulfillment timing)
+
+when_to_use: |
+  - Sales and revenue analysis
+  - Marketing/organic sales split (fee-based: promo_fee, ad_fee columns)
+  - Error rates (cancelled, missed, inaccurate orders)
+  - Commission and gross payout calculations
+  - Order timing analysis (received, accepted, prepared, dispatched, delivered)
+  - Item-level analysis (unnest item_list)
+
+unique_key: [store_id, order_id]
+
+columns:
+  - name: store_id
+    type: UInt64
+    description: Unique store identifier (join key to store_details)
+  - name: order_id
+    type: String
+    description: Unique order identifier
+  - name: order_date
+    type: DateTime
+    description: Date/time the order was placed
+  - name: customer_id
+    type: String
+    description: Unique customer identifier
+  - name: received_ts
+    type: DateTime
+    description: Timestamp when order was received
+  - name: accepted_ts
+    type: DateTime
+    description: Timestamp when order was accepted
+  - name: prepared_ts
+    type: DateTime
+    description: Timestamp when order was prepared
+  - name: dispatch_ts
+    type: DateTime
+    description: Timestamp when order was dispatched
+  - name: delivered_ts
+    type: DateTime
+    description: Timestamp when order was delivered
+  - name: dispute_status
+    type: String
+    description: Dispute status if any
+  - name: raised
+    type: Bool
+    description: Whether a dispute was raised
+  - name: error_category
+    type: String
+    description: "Order error type: INACCURATE, CANCELLED, MISSED, or empty/null for successful orders"
+  - name: error_subcategory
+    type: String
+    description: Detailed error subcategory
+  - name: subtotal
+    type: Float64
+    description: Order subtotal before fees and commissions
+  - name: commission
+    type: Float64
+    description: Platform commission charged on the order
+  - name: promo_fee
+    type: Float64
+    description: Promotional fee charged (NEGATIVE value = cost)
+  - name: promo_credit
+    type: Float64
+    description: Promotional credit received (POSITIVE value = credit)
+  - name: ad_fee
+    type: Float64
+    description: Advertising fee charged (NEGATIVE value = cost)
+  - name: ad_credit
+    type: Float64
+    description: Advertising credit received (POSITIVE value = credit)
+  - name: marketing_attribution
+    type: String
+    description: "Whether marketing fees are attributed: 'Attributed' or 'Unattributed'"
+  - name: channel
+    type: String
+    description: Order channel
+  - name: fulfillment
+    type: String
+    description: Fulfillment type
+  - name: net_payout
+    type: Float64
+    description: Net payout amount
+  - name: tax_host
+    type: Float64
+    description: Tax charged (host)
+  - name: tax_backup
+    type: Float64
+    description: Tax charged (backup)
+  - name: customer_tip
+    type: Float64
+    description: Customer tip amount
+  - name: error_charges
+    type: Float64
+    description: Charges related to order errors
+  - name: unfulfilled_refunds
+    type: Float64
+    description: Refunds for unfulfilled orders
+  - name: adjustment
+    type: Float64
+    description: Order adjustments
+  - name: lost_sale
+    type: Float64
+    description: Lost sale amount
+  - name: cogs
+    type: Float64
+    description: Cost of goods sold
+  - name: markup_perc
+    type: Float64
+    description: Markup percentage
+  - name: in_store_menu_price_sales
+    type: Float64
+    description: In-store menu price sales
+  - name: tp_markup
+    type: Float64
+    description: Third-party markup
+  - name: gross_profit
+    type: Float64
+    description: Gross profit
+  - name: prime_user
+    type: Bool
+    description: Whether the customer is a prime/subscription user
+  - name: tp_order_count
+    type: Int64
+    description: Third-party order count
+
+relationships:
+  store_details:
+    join_on: store_id
+
+derived_metrics:
+  total_orders: |
+    Primary order volume.
+    SQL: COUNT(DISTINCT order_id)
+
+  total_marketing_cost: |
+    Net marketing cost.
+    SQL: -(promo_fee + promo_credit + ad_fee + ad_credit)
+
+  total_ad_cost: |
+    Net ad cost.
+    SQL: -(ad_fee + ad_credit)
+
+  total_promo_cost: |
+    Net promo cost.
+    SQL: -(promo_fee + promo_credit)
+
+  marketing_sales_by_fees: |
+    Sales from orders WHERE MARKETING FEES WERE CHARGED.
+    SQL: SUM(CASE WHEN (promo_fee != 0 OR promo_credit != 0 OR ad_fee != 0 OR ad_credit != 0)
+              THEN subtotal ELSE 0 END)
+
+  organic_sales_by_fees: |
+    Sales from orders with ZERO MARKETING FEES.
+    SQL: SUM(CASE WHEN (promo_fee = 0 AND promo_credit = 0 AND ad_fee = 0 AND ad_credit = 0)
+              THEN subtotal ELSE 0 END)
+
+  gross_payout: |
+    Net after commission and marketing costs.
+    SQL: subtotal - commission + (promo_fee + promo_credit + ad_fee + ad_credit)
+
+  roi: |
+    Marketing ROI (aggregate only).
+    SQL: SUM(marketing_sales_by_fees) / NULLIF(-SUM(promo_fee + promo_credit + ad_fee + ad_credit), 0)
+
+  error_rate: |
+    Percentage of orders with operational errors.
+    SQL: 100 * SUM(CASE WHEN error_category IN ('INACCURATE', 'CANCELLED', 'MISSED') THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT order_id), 0)
+
+  cost_per_order: |
+    Average marketing cost per order.
+    SQL: -SUM(promo_fee + promo_credit + ad_fee + ad_credit) / NULLIF(COUNT(*), 0)
+
+  marketing_as_percentage_of_sales: |
+    Marketing spend as % of sales.
+    SQL: -SUM(promo_fee + promo_credit + ad_fee + ad_credit) / NULLIF(SUM(subtotal), 0) * 100
+
+important_notes: |
+  ## Data Source
+  Finance report - contains all orders with actual transaction data.
+
+  ## Key Concepts
+  - ALWAYS join store_details for location filters (on store_id)
+  - Derived metrics are NOT columns - calculate using SQL patterns in derived_metrics
+  - Always check the columns list to verify actual available columns
+  - order_date is a DateTime — use toDate(order_date) for date-level grouping
+  - item_list and transactions are nested arrays (Array of Tuples/Structs)

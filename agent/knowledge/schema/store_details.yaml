@@ -1,0 +1,54 @@
+table: store_details
+description: |
+  Primary dimension table for mapping stores to locations and chains.
+  Use this to resolve store_id references from other tables and to filter by location or chain.
+
+when_to_use: |
+  - Filtering metrics by location or chain
+  - Resolving store_id to location/address
+  - Joining with order_level_metrics or campaign_kpi on store_id
+  - Always start workflows here to understand store-chain-location relationships
+
+unique_key: [store_id]
+
+columns:
+  - name: store_id
+    type: UInt64
+    description: Unique store identifier (join key for all tables)
+  - name: brand_id
+    type: UInt64
+    description: Brand identifier
+  - name: chain_id
+    type: Int64
+    description: Chain/organization identifier
+  - name: franchisee_id
+    type: Int64
+    description: Franchisee identifier
+  - name: address
+    type: String
+    description: Full store address
+  - name: location
+    type: String
+    description: City/area name (e.g., San Francisco, San Jose)
+
+relationships:
+  order_level_metrics:
+    join_on: store_id
+  campaign_kpi:
+    join_on: store_id
+
+derived_metrics: {}
+
+important_notes: |
+  ## Join Requirements
+  - Always join store_details when filtering metrics by location or chain.
+  - Start every workflow by exploring this table to understand store-location relationships.
+  - Use search_keyword on the `location` column to find stores in a city/area.
+
+  ## Key Relationships
+  - One chain_id can have multiple stores
+  - One location can have multiple stores
+  - store_id is the primary join key to order_level_metrics and campaign_kpi
+
+  ## Aggregation Safeguards
+  - Always group and filter using store_id to prevent mixed-store aggregates.

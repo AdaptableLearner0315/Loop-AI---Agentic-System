@@ -1,0 +1,17 @@
+[tool.poetry]
+name = "data-analyst-agent"
+version = "0.1.0"
+description = "Simplified data analyst agent for candidate evaluation"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.11,<4.0"
+agno = "^1.7"
+chdb = "^4.0"
+pyyaml = "^6.0"
+pydantic = "^2.0"
+anthropic = ">=0.40"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

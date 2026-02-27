@@ -1,0 +1,122 @@
+table: campaign_kpi
+description: |
+  Platform-reported campaign performance metrics - the MARKETING REPORT.
+  Contains aggregate campaign data as reported by delivery platforms.
+
+  PURPOSE: Analyze and compare campaign performance at campaign level.
+
+when_to_use: |
+  - Campaign performance metrics (ROI, spend, sales) at campaign level
+  - Comparing campaigns (A/B testing, campaign effectiveness)
+  - Campaign cohort analysis (campaign_audience)
+  - Breakdown by PROMO or AD (campaign_primary_type), subtypes (campaign_subtype)
+
+unique_key: [store_id, campaign_id, campaign_date]
+
+columns:
+  - name: store_id
+    type: UInt64
+    description: Unique store identifier (join key to store_details)
+  - name: campaign_date
+    type: DateTime
+    description: Date when campaign metrics were recorded (use for time-based analysis)
+  - name: campaign_id
+    type: String
+    description: Unique campaign identifier
+  - name: campaign_name
+    type: String
+    description: Human-readable campaign name
+  - name: campaign_primary_type
+    type: String
+    description: "Campaign type: AD or PROMO"
+  - name: campaign_subtype
+    type: String
+    description: Specific campaign subtype (e.g., AD, BOGO, Free Delivery)
+  - name: campaign_audience
+    type: String
+    description: Target audience (e.g., New Customers, All Customers)
+  - name: campaign_start_date
+    type: String
+    description: Campaign start date (do NOT use for time-based aggregation)
+  - name: campaign_end_date
+    type: String
+    description: Campaign end date
+  - name: is_campaign_active
+    type: Bool
+    description: Whether the campaign is currently active
+  - name: campaign_set_by
+    type: String
+    description: Who set up the campaign
+  - name: campaign_sales
+    type: Float64
+    description: Platform-reported sales attributed to campaign
+  - name: campaign_cost
+    type: Float64
+    description: Platform-reported campaign cost/spend
+  - name: campaign_orders
+    type: Float64
+    description: Platform-reported order count from campaign
+  - name: matched_campaign_sales
+    type: Float64
+    description: Loop-matched sales (use only for overlap/double-dip analysis)
+  - name: total_matched_campaign_cost
+    type: Float64
+    description: Loop-matched total cost including indirect (use only for overlap analysis)
+  - name: matched_self_campaign_cost
+    type: Float64
+    description: Loop-matched self campaign cost
+  - name: matched_effective_campaign_cost
+    type: Float64
+    description: Effective cost after cofunding adjustments
+  - name: matched_campaign_orders
+    type: Float64
+    description: Loop-matched order count
+  - name: matched_campaign_orders_with_indirect_costs
+    type: Float32
+    description: Orders with indirect campaign costs (for double-dip rate)
+  - name: matched_campaign_payout
+    type: Float64
+    description: Gross payout for matched campaign orders
+
+relationships:
+  store_details:
+    join_on: store_id
+
+derived_metrics:
+  campaign_roi: |
+    Campaign Return on Investment.
+    When aggregating, recompute as SUM(campaign_sales) / SUM(campaign_cost).
+
+  campaign_margin: |
+    (campaign_sales - campaign_cost) / campaign_sales
+
+  average_order_value: |
+    campaign_sales / campaign_orders per campaign
+
+  cost_per_order: |
+    campaign_cost / campaign_orders per campaign
+
+  double_dip_rate: |
+    matched_campaign_orders_with_indirect_costs / matched_campaign_orders
+    Percentage of orders having spends from other campaigns.
+
+important_notes: |
+  ## Campaign Identification
+  - Campaigns are uniquely identified by (campaign_id, store_id) - NOT by campaign_name alone
+  - Multiple campaigns can have the same campaign_name at different stores
+
+  ## Date Analysis
+  - Use campaign_date for time-based metrics analysis
+  - Do NOT use campaign_start_date/end_date for aggregation
+
+  ## Column Selection (DEFAULT vs Matched)
+  Always use platform-reported columns for standard queries:
+  - Total Spend: Use campaign_cost (NOT total_matched_campaign_cost)
+  - Total Sales: Use campaign_sales (NOT matched_campaign_sales)
+  - Total Orders: Use campaign_orders (NOT matched_campaign_orders)
+  - ROI: Recompute as SUM(campaign_sales) / SUM(campaign_cost) when aggregating
+
+  Only use matched_* columns when specifically asked about:
+  - Double-dip rate analysis
+  - Overlapping campaign costs
+  - Effective ROI calculations
