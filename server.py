@@ -15,12 +15,18 @@ agent_os = AgentOS(
 )
 app = agent_os.get_app()
 
+# Remove Agno's default CORS middleware and replace with permissive one
+# (same pattern as production loop_agents)
+app.user_middleware = [m for m in app.user_middleware if m.cls != CORSMiddleware]
+app.middleware_stack = None
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
 
 if __name__ == "__main__":
@@ -28,7 +34,7 @@ if __name__ == "__main__":
     Run: poetry run python server.py
 
     The server will be available at http://localhost:8080
-    Visit https://app.agno.com/playground to interact with the agent.
+    Visit https://os.agno.com to interact with the agent.
     """
     port = int(os.environ.get("PORT", 8080))
     agent_os.serve("server:app", host="0.0.0.0", port=port, reload=True)
