@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 SCHEMA_DIR = Path(__file__).parent.parent / "knowledge" / "schema"
 DATA_DIR = Path(__file__).parent.parent.parent / "data"
 TEMP_DIR = Path(__file__).parent.parent.parent / "tmp"
+CHDB_DIR = Path(__file__).parent.parent.parent / "tmp" / "chdb_data"
 
 # Table configs: filename, ORDER BY, optional PARTITION BY
 TABLE_CONFIGS = {
@@ -102,12 +103,22 @@ class SchemaManager:
         return "\n".join(parts)
 
 
-def _create_session(data_dir: Path) -> chdb_session.Session:
-    """Create a chdb Session and load parquet files as tables."""
-    sess = chdb_session.Session()
+def _create_session(data_dir: Path, chdb_dir: Path = CHDB_DIR) -> chdb_session.Session:
+    """Create a persistent chdb Session. Only loads parquet data on first run."""
+    chdb_dir.mkdir(parents=True, exist_ok=True)
+    sess = chdb_session.Session(path=str(chdb_dir))
     sess.query("CREATE DATABASE IF NOT EXISTS db")
 
     for table_name, config in TABLE_CONFIGS.items():
+        # Check if table already has data (persistent from previous run)
+        existing = sess.query(
+            f"SELECT count() FROM db.{table_name}", "CSV"
+        ).bytes().decode().strip() if _table_exists(sess, table_name) else "0"
+
+        if int(existing) > 0:
+            print(f"  db.{table_name}: {existing} rows (cached)")
+            continue
+
         parquet_path = data_dir / config["file"]
         if not parquet_path.exists():
             logger.warning(f"Parquet file not found: {parquet_path}")
@@ -137,6 +148,18 @@ def _create_session(data_dir: Path) -> chdb_session.Session:
             print(f"  FAILED to load db.{table_name}: {e}")
 
     return sess
+
+
+def _table_exists(sess: chdb_session.Session, table_name: str) -> bool:
+    """Check if a table exists in the db database."""
+    try:
+        result = sess.query(
+            f"SELECT 1 FROM system.tables WHERE database='db' AND name='{table_name}'",
+            "CSV"
+        ).bytes().decode().strip()
+        return bool(result)
+    except Exception:
+        return False
 
 
 def _parse_csv_text(csv_text: str) -> Tuple[List[str], List[List[str]]]:
